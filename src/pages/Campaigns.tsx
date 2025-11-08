@@ -1,9 +1,6 @@
-import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Plus, Mail, Calendar, Users } from "lucide-react";
-import { EmailComposer, EmailTemplate } from "@/components/EmailComposer";
-import { useToast } from "@/hooks/use-toast";
 
 const templatesData = [
   { id: 1, name: "Newsletter Template", category: "Newsletter", preview: "Modern newsletter layout" },
@@ -12,38 +9,6 @@ const templatesData = [
 ];
 
 const Campaigns = () => {
-  const [showComposer, setShowComposer] = useState(false);
-  const { toast } = useToast();
-
-  const handleSaveTemplate = (template: EmailTemplate) => {
-    console.log("Saving template:", template);
-  };
-
-  const handleSendCampaign = (template: EmailTemplate) => {
-    console.log("Sending campaign:", template);
-    toast({
-      title: "Campaign Ready",
-      description: "Your campaign is ready to send. Connect to contacts to proceed.",
-    });
-  };
-
-  if (showComposer) {
-    return (
-      <div className="space-y-6">
-        <div className="flex items-center gap-4">
-          <Button variant="outline" onClick={() => setShowComposer(false)}>
-            Back to Campaigns
-          </Button>
-          <div>
-            <h1 className="text-3xl font-bold">Create Email Campaign</h1>
-            <p className="text-muted-foreground mt-1">Design your email with dynamic fields</p>
-          </div>
-        </div>
-        <EmailComposer onSave={handleSaveTemplate} onSend={handleSendCampaign} />
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -51,20 +16,20 @@ const Campaigns = () => {
           <h1 className="text-3xl font-bold">Campaigns</h1>
           <p className="text-muted-foreground mt-1">Create and manage email campaigns</p>
         </div>
-        <Button onClick={() => setShowComposer(true)}>
+        <Button>
           <Plus className="mr-2 h-4 w-4" />
           New Campaign
         </Button>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="p-6 hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setShowComposer(true)}>
+        <Card className="p-6 hover:shadow-lg transition-shadow cursor-pointer">
           <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-accent mb-4">
             <Mail className="h-6 w-6 text-accent-foreground" />
           </div>
           <h3 className="text-lg font-semibold mb-2">Start from Scratch</h3>
           <p className="text-sm text-muted-foreground mb-4">
-            Design your email with dynamic fields and personalization
+            Design your email with our drag-and-drop builder
           </p>
           <Button variant="outline" className="w-full">Create</Button>
         </Card>

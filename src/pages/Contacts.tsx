@@ -4,8 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Upload, Search, Plus, Filter } from "lucide-react";
-import { CSVImportDialog } from "@/components/CSVImportDialog";
-import { useToast } from "@/hooks/use-toast";
 
 const contactsData = [
   { id: 1, name: "Sarah Johnson", email: "sarah.j@example.com", tags: ["VIP", "Active"], status: "Subscribed" },
@@ -17,16 +15,6 @@ const contactsData = [
 
 const Contacts = () => {
   const [searchQuery, setSearchQuery] = useState("");
-  const [importDialogOpen, setImportDialogOpen] = useState(false);
-  const { toast } = useToast();
-
-  const handleImportComplete = (contacts: any[]) => {
-    console.log("Imported contacts:", contacts);
-    toast({
-      title: "Success",
-      description: `Imported ${contacts.length} contacts successfully`,
-    });
-  };
 
   return (
     <div className="space-y-6">
@@ -36,7 +24,7 @@ const Contacts = () => {
           <p className="text-muted-foreground mt-1">Manage your email subscribers</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={() => setImportDialogOpen(true)}>
+          <Button variant="outline">
             <Upload className="mr-2 h-4 w-4" />
             Import CSV
           </Button>
@@ -107,12 +95,6 @@ const Contacts = () => {
           </table>
         </div>
       </Card>
-
-      <CSVImportDialog
-        open={importDialogOpen}
-        onOpenChange={setImportDialogOpen}
-        onImportComplete={handleImportComplete}
-      />
     </div>
   );
 };
