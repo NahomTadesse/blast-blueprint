@@ -6,8 +6,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Send, Eye, Save, Plus } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Send, Save, Plus, Calendar } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { EmailPreviewDialog } from "./EmailPreviewDialog";
 
 interface EmailComposerProps {
   onSave?: (template: EmailTemplate) => void;
@@ -23,7 +25,8 @@ export interface EmailTemplate {
 export const EmailComposer = ({ onSave, onSend }: EmailComposerProps) => {
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
-  const [showPreview, setShowPreview] = useState(false);
+  const [sendOption, setSendOption] = useState<"now" | "schedule">("now");
+  const [scheduleDate, setScheduleDate] = useState("");
   const { toast } = useToast();
 
   const availableDynamicFields = [
@@ -89,10 +92,6 @@ export const EmailComposer = ({ onSave, onSend }: EmailComposerProps) => {
     onSend?.(template);
   };
 
-  const renderPreview = (text: string) => {
-    return text.replace(/\{\{(\w+)\}\}/g, '<span class="bg-accent px-1 rounded">[$1]</span>');
-  };
-
   return (
     <div className="space-y-6">
       <Card className="p-6">
@@ -142,17 +141,7 @@ export const EmailComposer = ({ onSave, onSend }: EmailComposerProps) => {
           <Separator />
 
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <Label>Dynamic Fields Used</Label>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowPreview(!showPreview)}
-              >
-                <Eye className="mr-2 h-4 w-4" />
-                {showPreview ? "Hide" : "Show"} Preview
-              </Button>
-            </div>
+            <Label className="mb-2 block">Dynamic Fields Used</Label>
             <div className="flex flex-wrap gap-2">
               {getDynamicFieldsUsed().length > 0 ? (
                 getDynamicFieldsUsed().map(field => (
@@ -168,33 +157,56 @@ export const EmailComposer = ({ onSave, onSend }: EmailComposerProps) => {
             </div>
           </div>
 
-          {showPreview && (
-            <Card className="p-4 bg-muted/50">
-              <div className="text-sm font-medium mb-2">Preview Example</div>
-              <div className="space-y-2 text-sm">
-                <div>
-                  <span className="text-muted-foreground">Subject: </span>
-                  <span dangerouslySetInnerHTML={{ __html: renderPreview(subject) }} />
-                </div>
-                <div className="whitespace-pre-wrap">
-                  <span className="text-muted-foreground">Body: </span>
-                  <div dangerouslySetInnerHTML={{ __html: renderPreview(body) }} />
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground mt-2">
-                Fields in brackets will be replaced with actual contact data when sending
-              </p>
-            </Card>
-          )}
+          <Separator />
 
-          <div className="flex gap-2 justify-end">
+          <div>
+            <Label className="mb-2 block">Send Options</Label>
+            <div className="space-y-3">
+              <Select value={sendOption} onValueChange={(value: "now" | "schedule") => setSendOption(value)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="now">Send Immediately</SelectItem>
+                  <SelectItem value="schedule">Schedule for Later</SelectItem>
+                </SelectContent>
+              </Select>
+
+              {sendOption === "schedule" && (
+                <div>
+                  <Label htmlFor="schedule-date">Schedule Date & Time</Label>
+                  <Input
+                    id="schedule-date"
+                    type="datetime-local"
+                    value={scheduleDate}
+                    onChange={(e) => setScheduleDate(e.target.value)}
+                    className="mt-2"
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex gap-2 justify-end flex-wrap">
             <Button variant="outline" onClick={handleSave}>
               <Save className="mr-2 h-4 w-4" />
-              Save Template
+              Save Draft
             </Button>
+            <EmailPreviewDialog subject={subject} body={body}>
+              <Button variant="outline">Preview & Test</Button>
+            </EmailPreviewDialog>
             <Button onClick={handleSend}>
-              <Send className="mr-2 h-4 w-4" />
-              Continue to Send
+              {sendOption === "schedule" ? (
+                <>
+                  <Calendar className="mr-2 h-4 w-4" />
+                  Schedule Send
+                </>
+              ) : (
+                <>
+                  <Send className="mr-2 h-4 w-4" />
+                  Send Campaign
+                </>
+              )}
             </Button>
           </div>
         </div>

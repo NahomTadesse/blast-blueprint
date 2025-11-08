@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus, Mail, Calendar, Users } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Plus, Mail, Calendar, Users, Zap } from "lucide-react";
 import { EmailComposer, EmailTemplate } from "@/components/EmailComposer";
+import { AutomationWorkflow } from "@/components/AutomationWorkflow";
 import { useToast } from "@/hooks/use-toast";
 
 const templatesData = [
@@ -48,14 +50,25 @@ const Campaigns = () => {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Campaigns</h1>
-          <p className="text-muted-foreground mt-1">Create and manage email campaigns</p>
+          <h1 className="text-3xl font-bold">Campaigns & Automation</h1>
+          <p className="text-muted-foreground mt-1">Create campaigns and automated workflows</p>
         </div>
         <Button onClick={() => setShowComposer(true)}>
           <Plus className="mr-2 h-4 w-4" />
           New Campaign
         </Button>
       </div>
+
+      <Tabs defaultValue="campaigns" className="w-full">
+        <TabsList>
+          <TabsTrigger value="campaigns">Email Campaigns</TabsTrigger>
+          <TabsTrigger value="automation">
+            <Zap className="mr-2 h-4 w-4" />
+            Automation
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="campaigns" className="space-y-6">
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="p-6 hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setShowComposer(true)}>
@@ -109,6 +122,12 @@ const Campaigns = () => {
           ))}
         </div>
       </div>
+        </TabsContent>
+
+        <TabsContent value="automation">
+          <AutomationWorkflow />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };
